@@ -2,7 +2,7 @@ import express from "express";
 import db from "../database/configdb.js";
 const router = express.Router();
 
-router.get("/categorias", async (req, res) => {
+router.get("/", async (req, res) => {
     try {
         const [resultado] = await db.query(
             "SELECT * FROM categorias"
