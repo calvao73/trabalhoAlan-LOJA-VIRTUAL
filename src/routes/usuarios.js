@@ -67,4 +67,4 @@ router.delete("/deletar/:id", async (req,res)=>{
         res.status(500).json({mensagem:"Erro interno do servidor"});
     }
 });
-export default router;
+export {router};

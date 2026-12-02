@@ -11,4 +11,4 @@ const db = await mysql.createConnection({
 
 console.log("Banco conectado!");
 
-export default db;
+export {db} ;
