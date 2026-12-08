@@ -1,7 +1,9 @@
+
 import express from 'express';
 import db from '../database/configbd.js';
 
 const router = express.Router();
+
 router.get('/', async (req, res) => {
     try {
         const [resultado] = await db.query(
@@ -14,6 +16,7 @@ router.get('/', async (req, res) => {
         res.status(500).json({ erro: err.message });
     }
 });
+
 router.get('/busca_id/:id', async (req, res) => {
     try {
         const [resultado] = await db.query(
@@ -21,20 +24,27 @@ router.get('/busca_id/:id', async (req, res) => {
             [req.params.id]
         );
 
+        if (resultado.length === 0) {
+            return res.status(404).json({ mensagem: 'Produto não encontrado!' });
+        }
+
         res.json(resultado);
 
     } catch (err) {
         res.status(500).json({ erro: err.message });
     }
 });
+
 router.post('/cadastrar', async (req, res) => {
     try {
         const { nome, descricao, preco, estoque } = req.body;
 
         const [resultado] = await db.query(
-            'INSERT INTO produtos (nome, descricao, preco, estoque) VALUES (?, ?, ?, ?)',[nome, descricao, preco, estoque]
+            'INSERT INTO produtos (nome, descricao, preco, estoque) VALUES (?, ?, ?, ?)',
+            [nome, descricao, preco, estoque]
         );
-        res.json({
+
+        res.status(201).json({
             mensagem: 'Produto cadastrado 👍',
             id: resultado.insertId
         });
@@ -43,16 +53,22 @@ router.post('/cadastrar', async (req, res) => {
         res.status(500).json({ erro: err.message });
     }
 });
+
 router.put('/atualizar/:id', async (req, res) => {
     try {
         const { nome, descricao, preco, estoque } = req.body;
 
         const [resultado] = await db.query(
-            'UPDATE produtos SET nome = ?, descricao = ?, preco = ?, estoque = ? WHERE id_produtos = ?',[nome, descricao, preco, estoque, req.params.id]
+            'UPDATE produtos SET nome = ?, descricao = ?, preco = ?, estoque = ? WHERE id_produtos = ?',
+            [nome, descricao, preco, estoque, req.params.id]
         );
 
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensagem: 'Produto não encontrado!' });
+        }
+
         res.json({
-            mensagem: 'Produto atualizado 👌'
+            mensagem: 'Produto atualizado 👍'
         });
 
     } catch (err) {
@@ -60,4 +76,24 @@ router.put('/atualizar/:id', async (req, res) => {
     }
 });
 
-export {router};
+router.delete('/deletar/:id', async (req, res) => {
+    try {
+        const [resultado] = await db.query(
+            'DELETE FROM produtos WHERE id_produtos = ?',
+            [req.params.id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensagem: 'Produto não encontrado!' });
+        }
+
+        res.json({
+            mensagem: 'Produto excluído!'
+        });
+
+    } catch (err) {
+        res.status(500).json({ erro: err.message });
+    }
+});
+
+export default router;
